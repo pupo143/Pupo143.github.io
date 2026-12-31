@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A gift for Pupo</title>
+<meta name="claude:search" content="A tap-to-open New Year 2027 gift for Pupo. Tap the gift, then the box inside, to see fireworks and a wish. Night sky with a pink and gold gift box.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:#1c1040;color:#fff4fa;font-family:'Baloo 2',system-ui,sans-serif;text-align:center;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:0 20px}
+p{margin:0;font-size:1.3rem}
+button{border:0;background:none;padding:0;cursor:pointer}
+button:focus-visible{outline:3px solid #ffd166;outline-offset:12px}
+.box{position:relative;width:var(--s);height:var(--s);display:block;animation:wig 1.6s ease-in-out infinite;--s:200px;--c:#ff5c9d;--r:#ffd166}
+#card{position:relative;width:min(300px,82vw);aspect-ratio:3/2;border-radius:12px;background:#ffc2d9;box-shadow:0 16px 34px #0007;animation:float 2.4s ease-in-out infinite}
+#card i{position:absolute;inset:0;border-radius:12px}
+.flap{background:#ff8fbb;clip-path:polygon(0 0,100% 0,50% 58%);transform-origin:top;transition:transform .6s;z-index:2}
+.front{background:#ffadcc;clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%);z-index:1}
+.letter{background:#fff;top:12%!important;bottom:12%!important;left:8%!important;right:8%!important;transition:transform .6s .3s}
+.seal{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);font-size:3.2rem;z-index:3;transition:opacity .3s}
+#card.flip .flap{transform:rotateX(180deg);z-index:0}
+#card.flip .letter{transform:translateY(-55%)}
+#card.flip .seal{opacity:0}
+@keyframes float{50%{transform:translateY(-10px)}}
+#wish{max-height:100%;overflow-y:auto;box-sizing:border-box;width:100%;max-width:560px;padding:20px 4px}
+#wish p{font-size:1.05rem;line-height:1.55;margin-top:12px;text-shadow:0 1px 4px #000,0 0 8px #1c1040}
+.body,.lid{position:absolute;left:0;right:0;background:linear-gradient(90deg,var(--c) 42%,var(--r) 42% 58%,var(--c) 58%);border-radius:8px}
+.body{top:30%;bottom:0}
+.lid{top:14%;height:22%;left:-6%;right:-6%;box-shadow:0 6px 0 #0003;transition:transform .6s,opacity .6s}
+.lid::before{content:"🎀";position:absolute;left:0;right:0;bottom:65%;font-size:calc(var(--s)*.3)}
+.open .lid{transform:translate(40%,-130%) rotate(35deg);opacity:0}
+@keyframes wig{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(-6deg)}84%{transform:rotate(6deg)}92%{transform:rotate(-3deg)}}
+#wish{animation:pop .8s cubic-bezier(.2,1.6,.4,1)}
+h1{margin:0;font-weight:800;line-height:1.15;font-size:clamp(2.4rem,11vw,5rem)}
+h1 span{display:block;color:#ffd166;font-size:1.5em}
+@keyframes pop{from{transform:scale(.2);opacity:0}}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.box,#wish{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<main>
+  <button id="card" aria-label="Open the letter for Pupo"><i class="letter"></i><i class="front"></i><i class="flap"></i><span class="seal">💌</span></button>
+  <button class="box" id="gift" aria-label="Open the box" hidden><span class="body"></span><span class="lid"></span></button>
+  <p id="hint">Pupo 🥺 yeh letter tumhare liye hai, tap karo</p>
+  <section id="wish" hidden>
+    <h1>🌷✨ Happy New Year<span>2027!</span>Pupo 🥺 ❤️</h1>
+    <p>I just hope this year brings a beautiful smile to your face, peace to your heart and countless reasons to be happy. May your life be filled with lovely moments, unexpected surprises and everything that makes you feel special.</p>
+    <p>May you achieve everything you've been wishing for, and may that beautiful smile of yours never fade.</p>
+    <p>Stay happy, stay blessed and keep being the wonderful person you are. ❤️🦋</p>
+    <p>Wishing you a truly magical year ahead! ✨</p>
+  </section>
+</main>
+<script>
+const g=document.getElementById('gift'),h=document.getElementById('hint'),c=document.getElementById('c'),x=c.getContext('2d');
+const card=document.getElementById('card');
+let busy=false,parts=[],rockets=[],ac;
+function size(){c.width=innerWidth;c.height=innerHeight}size();onresize=size;
+function launch(){rockets.push({x:c.width*(.15+Math.random()*.7),y:c.height,ty:c.height*(.1+Math.random()*.4)})}
+function boom(px,py){
+  if(ac){const n=ac.sampleRate*.5,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);
+    for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,4);
+    const s=ac.createBufferSource(),v=ac.createGain();v.gain.value=.25;s.buffer=b;s.connect(v).connect(ac.destination);s.start()}
+  const col=`hsl(${Math.random()*360} 100% 68%)`;
+  for(let i=0;i<130;i++){const a=Math.random()*6.283,v=Math.sqrt(Math.random())*6;parts.push({x:px,y:py,dx:Math.cos(a)*v,dy:Math.sin(a)*v,l:1,col})}
+}
+(function draw(){
+  x.globalCompositeOperation='destination-out';x.globalAlpha=1;x.fillStyle='rgba(0,0,0,.22)';x.fillRect(0,0,c.width,c.height);
+  x.globalCompositeOperation='lighter';
+  rockets=rockets.filter(r=>{r.y-=Math.max(5,(r.y-r.ty)*.05);x.fillStyle='#ffe9a8';x.fillRect(r.x-2,r.y,4,9);if(r.y>r.ty+4)return true;boom(r.x,r.y);return false});
+  parts=parts.filter(p=>p.l>0);
+  for(const p of parts){p.x+=p.dx;p.y+=p.dy;p.dy+=.05;p.dx*=.98;p.l-=.012;x.globalAlpha=Math.max(p.l,0);x.fillStyle=p.col;x.beginPath();x.arc(p.x,p.y,Math.random()<.06?3.5:2,0,7);x.fill()}
+  requestAnimationFrame(draw)
+})();
+card.onclick=()=>{
+  card.classList.add('flip');
+  setTimeout(()=>{card.hidden=true;g.hidden=false;h.textContent='Ab is box ko kholo 🎁'},1200)
+};
+g.onclick=()=>{
+  if(busy)return;busy=true;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+  g.classList.add('open');
+  setTimeout(()=>{
+    g.hidden=h.hidden=true;document.getElementById('wish').hidden=false;
+    for(let i=0;i<5;i++)setTimeout(launch,i*250);setInterval(()=>{if(!document.hidden)launch()},800)
+  },650)
+};
+</script>
+</body>
+</html>
